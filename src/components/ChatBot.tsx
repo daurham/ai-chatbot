@@ -1,5 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { API_CONFIG } from '../config/api';
+import { Character, CHARACTERS, DEFAULT_CHARACTER } from '../types/character';
+import CharacterSelector from './CharacterSelector';
 import './ChatBot.css';
 
 interface Message {
@@ -13,6 +15,8 @@ const ChatBot: React.FC = () => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [inputValue, setInputValue] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [isStreaming, setIsStreaming] = useState(false);
+  const [selectedCharacter, setSelectedCharacter] = useState<Character>(DEFAULT_CHARACTER);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const scrollToBottom = () => {
@@ -55,15 +59,21 @@ const ChatBot: React.FC = () => {
     addMessage('', false);
 
     try {
+      const requestBody = {
+        query: userMessage,
+        system_prompt: selectedCharacter.systemPrompt,
+        character_name: selectedCharacter.name,
+      };
+      
+      console.log('Sending to API:', requestBody);
+      
       const response = await fetch(API_CONFIG.BASE_URL, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           'x-api-key': API_CONFIG.API_KEY,
         },
-        body: JSON.stringify({
-          query: userMessage,
-        }),
+        body: JSON.stringify(requestBody),
       });
 
       if (!response.ok) {
@@ -78,6 +88,7 @@ const ChatBot: React.FC = () => {
 
       const decoder = new TextDecoder();
       let aiResponse = '';
+      let hasStartedStreaming = false;
 
       while (true) {
         const { done, value } = await reader.read();
@@ -85,13 +96,26 @@ const ChatBot: React.FC = () => {
 
         const chunk = decoder.decode(value);
         aiResponse += chunk;
+        
+        // Switch to streaming state when we get the first chunk
+        if (!hasStartedStreaming && chunk.trim()) {
+          console.log('Switching to streaming state');
+          setIsStreaming(true);
+          hasStartedStreaming = true;
+        }
+        
         updateLastMessage(aiResponse);
       }
+      
+      // Streaming completed
+      console.log('Streaming completed, switching to ready');
+      setIsStreaming(false);
     } catch (error) {
       console.error('Error sending message:', error);
       updateLastMessage('Sorry, I encountered an error. Please try again.');
     } finally {
       setIsLoading(false);
+      setIsStreaming(false);
     }
   };
 
@@ -104,11 +128,28 @@ const ChatBot: React.FC = () => {
 
   return (
     <div className="chatbot-container">
+      <CharacterSelector
+        selectedCharacter={selectedCharacter}
+        onCharacterChange={setSelectedCharacter}
+        isDisabled={isLoading}
+      />
+      
       <div className="chatbot-header">
-        <h2>Chat with AI</h2>
+        <h2>Chat with {selectedCharacter.name}</h2>
         <div className="status-indicator">
-          <div className={`status-dot ${isLoading ? 'loading' : 'ready'}`}></div>
-          <span>{isLoading ? 'AI is thinking...' : 'Ready to chat'}</span>
+          <div className={`status-dot ${isLoading && !isStreaming ? 'loading' : isStreaming ? 'streaming' : 'ready'}`}></div>
+          <span>
+            {isLoading && !isStreaming
+              ? `${selectedCharacter.name} is thinking...` 
+              : isStreaming
+                ? `${selectedCharacter.name} is responding...` 
+                : 'Ready to chat'
+            }
+          </span>
+          {/* Debug info - remove in production */}
+          <div style={{fontSize: '10px', opacity: 0.7}}>
+            Loading: {isLoading.toString()}, Streaming: {isStreaming.toString()}
+          </div>
         </div>
       </div>
 
@@ -116,7 +157,7 @@ const ChatBot: React.FC = () => {
         {messages.length === 0 ? (
           <div className="welcome-message">
             <h3>👋 Welcome!</h3>
-            <p>Start a conversation with our AI assistant. Ask me anything!</p>
+            <p>Start a conversation with {selectedCharacter.name}. {selectedCharacter.description}</p>
           </div>
         ) : (
           messages.map((message) => (
