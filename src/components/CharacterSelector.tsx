@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Character } from '../types/character';
+import { Character, CHARACTERS } from '../types/character';
 import './CharacterSelector.css';
 
 interface CharacterSelectorProps {
@@ -43,7 +43,7 @@ const CharacterSelector: React.FC<CharacterSelectorProps> = ({
           <div className="options-header">
             <h4>Choose your conversation partner</h4>
           </div>
-          {require('../types/character').CHARACTERS.map((character: Character) => (
+          {CHARACTERS.map((character: Character) => (
             <button
               key={character.id}
               className={`character-option ${selectedCharacter.id === character.id ? 'selected' : ''}`}
