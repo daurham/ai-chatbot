@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { API_CONFIG } from '../config/api';
-import { Character, CHARACTERS, DEFAULT_CHARACTER } from '../types/character';
+import { Character, DEFAULT_CHARACTER } from '../types/character';
 import CharacterSelector from './CharacterSelector';
 import './ChatBot.css';
 
