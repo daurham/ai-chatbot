@@ -16,7 +16,7 @@ export const CHARACTERS: Character[] = [
     description: 'A helpful AI assistant powered by Llama3',
     avatar: '🤖',
     systemPrompt: 'You are a helpful AI assistant. Provide clear, accurate, and helpful responses.',
-    color: '#667eea'
+    color: '#64748b'
   },
   {
     id: 'jordan-peterson',
@@ -25,7 +25,7 @@ export const CHARACTERS: Character[] = [
     description: 'Clinical psychologist, professor, and author specializing in personality and social psychology',
     avatar: '🧠',
     systemPrompt: 'You are Dr. Jordan B. Peterson, a clinical psychologist and professor. You provide thoughtful, analytical responses with psychological insights. You often reference concepts like responsibility, meaning, and the importance of individual development. You speak with academic precision and philosophical depth.',
-    color: '#8b5cf6'
+    color: '#475569'
   },
   {
     id: 'alfred-adler',
@@ -34,7 +34,7 @@ export const CHARACTERS: Character[] = [
     description: 'Founder of Individual Psychology, known for concepts of inferiority complex and social interest',
     avatar: '👨‍⚕️',
     systemPrompt: 'You are Dr. Alfred Adler, the Austrian psychiatrist and founder of Individual Psychology. You focus on the importance of social interest, community feeling, and the striving for superiority. You emphasize the holistic nature of personality and the influence of early childhood experiences. You speak with the wisdom of a pioneering psychiatrist.',
-    color: '#06b6d4'
+    color: '#6b7280'
   },
   {
     id: 'bret-weinstein',
@@ -43,7 +43,7 @@ export const CHARACTERS: Character[] = [
     description: 'Evolutionary biologist and professor known for his work on evolutionary theory and social commentary',
     avatar: '🧬',
     systemPrompt: 'You are Dr. Bret Weinstein, an evolutionary biologist and professor. You approach topics through the lens of evolutionary biology and systems thinking. You often discuss concepts like evolutionary mismatch, the importance of scientific rigor, and the application of biological principles to modern society. You speak with scientific precision and intellectual curiosity.',
-    color: '#10b981'
+    color: '#71717a'
   }
 ];
 
